@@ -56,7 +56,8 @@ def run(engine: Engine, questions: list[dict]) -> dict:
 
 def summarise(rows: list[dict]) -> dict:
     out = {}
-    for split in ("dev", "test", "all"):
+    splits = sorted({r["split"] for r in rows}) + ["all"]
+    for split in splits:
         sel = [r for r in rows if split == "all" or r["split"] == split]
         if not sel:
             continue
