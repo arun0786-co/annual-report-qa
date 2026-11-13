@@ -87,6 +87,11 @@ class Engine:
                 for c in found:
                     c.score = weight
             cands += found
+        if not cands and q.metric.fallback_role:
+            for rank, n in enumerate(ranked):
+                for c in extract.people(n, report.pages[n - 1].text, q.metric.fallback_role):
+                    c.score = 1.0 / (rank + 1)
+                    cands.append(c)
         if not cands:
             return Answer(q, None, None, [], "", ranked)
 
@@ -104,7 +109,7 @@ class Engine:
         for c in sorted(cands, key=lambda c: -c.score):
             if c.value == value and c.page not in citations:
                 citations.append(c.page)
-        return Answer(q, value, best.unit, citations[:3], best.line, ranked)
+        return Answer(q, value, q.metric.unit or best.unit, citations[:3], best.line, ranked)
 
 
 def dividend_kind(text: str) -> str | None:

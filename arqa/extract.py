@@ -216,8 +216,8 @@ NAME_TOKEN = r"(?:[A-Z]\.\s?)*[A-Z][a-z]+"
 NOT_NAMES = frozenset("""
 The Our Its This Chief Executive Officer Financial Company Secretary Director Managing Senior Vice
 President Group Limited Board Members Member Committee Chairman Chairperson Independent Mr Ms
-Mrs Dr And Of As Whole Time Global Head Deputy Joint Compliance Key Managerial Personnel Appointed
-Name Designation Place Date
+Mrs Dr Shri Smt Sri Kum And Of As Whole Time Global Head Deputy Joint Compliance Key Managerial
+Personnel Appointed Name Designation Place Date
 """.split())
 
 
@@ -241,7 +241,7 @@ def people(page_number: int, text: str, role: str) -> list[Candidate]:
     name = rf"({NAME_TOKEN}(?:\s+{NAME_TOKEN}){{1,3}})"
     bridge = r"(?:\(\d+\))?\s*(?:\(DIN[^)]{0,20}\))?\s*,?\s*(?:as\s+(?:the\s+)?)?(?:(?:Executive Director|Senior Vice President|Whole[- ]time Director|President)\s+(?:and|&)\s+)?"
     # names are matched case-sensitively, the role title is not
-    rx = re.compile(r"(?:(?:Mr|Ms|Mrs|Dr)\.?\s+)?" + name + bridge + "(?i:" + role + ")")
+    rx = re.compile(r"(?:(?:Mr|Ms|Mrs|Dr|Shri|Smt|Sri)\.?\s+)?" + name + bridge + "(?i:" + role + ")")
     for m in rx.finditer(t):
         n = _clean_name(m[1])
         if n:
