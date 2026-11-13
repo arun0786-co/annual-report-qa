@@ -1,0 +1,15 @@
+[project]
+name = "annual-report-qa"
+version = "1.0.0"
+description = "Questions over Indian annual reports, answered with page citations, plus an eval set"
+requires-python = ">=3.11"
+dependencies = ["pypdfium2>=4.30"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["arqa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
