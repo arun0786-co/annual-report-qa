@@ -1,0 +1,26 @@
+# Annual reports in the corpus. PDFs are downloaded into data/ by `python -m arqa fetch`
+# and checked against the hash below; they are not kept in git.
+
+[[report]]
+id = "wipro-fy26"
+company = "Wipro"
+aliases = ["wipro"]
+fiscal_year = 2026  # year ended 31 March 2026
+url = "https://www.wipro.com/content/dam/nexus/en/investor/annual-reports/2025-2026/Integrated-annual-report-2025-26.pdf"
+sha256 = "9de8ad0fcdf0bd6adf01a5abebe5364e694c6301d7974b6753e60ef76a6473b4"
+
+[[report]]
+id = "mphasis-fy26"
+company = "Mphasis"
+aliases = ["mphasis"]
+fiscal_year = 2026
+url = "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/annual-reports/2026/mphasis-annual-report-2026.pdf"
+sha256 = "b43d192e0299364b16066fe1c341ce2037a5a49cfa8dfff5ed9bf8abb0443703"
+
+[[report]]
+id = "persistent-fy26"
+company = "Persistent Systems"
+aliases = ["persistent", "persistent systems"]
+fiscal_year = 2026
+url = "https://www.persistent.com/wp-content/uploads/2026/07/persistent-annual-report-2026.pdf"
+sha256 = "a5da08e7acf848482dfaba14533a756369426137fdd5738bf34245917e8578eb"
