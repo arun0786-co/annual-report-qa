@@ -151,35 +151,50 @@ def flat(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
-DIVIDEND = re.compile(
-    r"(?:(final|interim|total|aggregate|cash)\b[^.]{0,30}?)?dividends?\b[^.]{0,80}?"
-    r"(?:of|to|were|was|is)\s*(?:₹|`|rs\.?|inr|[hik])?\s*(\d+(?:\.\d+)?)\s*(?:\([^)]*\)\s*)?(?:/-\s*)?"
-    r"per\s+(?:equity\s+)?share", re.I)
-DIVIDEND_AFTER = re.compile(
-    r"(final|interim|total|aggregate|cash)?\s*dividends?[^.]{0,40}?per\s+(?:equity\s+)?share\s+"
-    r"(?:were|was|is|of)\s*(?:₹|`|rs\.?|inr|[hik])?\s*(\d+(?:\.\d+)?)", re.I)
+# The stretch between "dividend" and the amount may not contain another "dividend", so one
+# match never spans two dividends in the same sentence.
+_GAP = r"((?:(?!dividend)[^.]){0,80}?)"
+_AMOUNT = r"\s*(?:₹|`|rs\.?|inr|[hik])?\s*(\d+(?:\.\d+)?)"
+DIVIDEND = re.compile(r"dividends?\b" + _GAP + r"(?:of|to|were|was|is)" + _AMOUNT
+                      + r"\s*(?:\([^)]*\)\s*)?(?:/-\s*)?per\s+(?:equity\s+)?share", re.I)
+# "dividends paid per equity share were ₹ 11"; not "per equity share of ₹ 10", a face value
+DIVIDEND_AFTER = re.compile(r"dividends?\b" + _GAP + r"per\s+(?:equity\s+)?share\s+(?:were|was|is)" + _AMOUNT, re.I)
+KIND = re.compile(r"\b(final|interim|total|aggregate|cash)\b", re.I)
+EARLIER = re.compile(r"previous (?:financial )?year|a year earlier|last year", re.I)
+
+
+def sentence(t: str, start: int, end: int) -> tuple[str, str, str]:
+    """The sentence around a match: whole, up to just after the match, and after it."""
+    a = t.rfind(". ", 0, start)
+    a = a + 2 if a >= 0 else 0
+    b = t.find(". ", end)
+    b = b if b >= 0 else len(t)
+    return t[a:b], t[a: end + 15], t[end:b]
 
 
 def dividends(page_number: int, text: str, wanted: str | None, year: int | None = None) -> list[Candidate]:
-    """Dividend per share statements. A statement that names a different fiscal year is
-    marked down, since reports usually also describe the previous year's dividend."""
+    """Dividend per share statements. The kind (final, interim, total) is the word just
+    before "dividend". A sentence that names a different fiscal year, or the previous
+    year, is marked down: reports usually also describe last year's dividend."""
     out = []
     t = flat(text)
     for rx in (DIVIDEND, DIVIDEND_AFTER):
         for m in rx.finditer(t):
-            kind = (m[1] or "").lower()
-            if kind == "aggregate":
-                kind = "total"
-            if kind == "cash" and "paid" in m[0].lower():
+            kinds = KIND.findall(t[max(0, m.start() - 40): m.start()])
+            kind = kinds[-1].lower() if kinds else ""
+            if kind == "aggregate" or (kind == "cash" and "paid" in m[0].lower()):
                 kind = "total"
             v = float(m[2])
             if v <= 0 or v > 10000:
                 continue
             score = 1.0 if wanted and kind == wanted else (0.3 if not wanted or not kind else 0.0)
-            years = line_years(m[0])
-            if year and years and year not in years:
+            s, upto, after = sentence(t, m.start(), m.end())
+            # "... of ₹ 57 per share for the year ended 31 March 2025": the year after the
+            # amount says which year it is for; otherwise look before it
+            years = line_years(after) or line_years(upto)
+            if (year and years and year not in years) or EARLIER.search(upto):
                 score -= 1.0
-            out.append(Candidate(v, page_number, m[0][:160], score=score, unit="INR"))
+            out.append(Candidate(v, page_number, s[:200], score=score, unit="INR"))
     return out
 
 
