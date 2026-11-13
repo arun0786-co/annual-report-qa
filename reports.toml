@@ -24,3 +24,12 @@ aliases = ["persistent", "persistent systems"]
 fiscal_year = 2026
 url = "https://www.persistent.com/wp-content/uploads/2026/07/persistent-annual-report-2026.pdf"
 sha256 = "a5da08e7acf848482dfaba14533a756369426137fdd5738bf34245917e8578eb"
+
+# Added after the first test run as a second held-out report, from another sector and in crore
+[[report]]
+id = "pidilite-fy26"
+company = "Pidilite Industries"
+aliases = ["pidilite", "pidilite industries"]
+fiscal_year = 2026
+url = "https://www.pidilite.com/content/dam/pidilitecorporatewebsite/financial/annual-reports/annual-report-2025-26.pdf"
+sha256 = "0ffd0e7f009193157926ecb78d5535365424a75aa05aab60fbfd4113cfeae881"
